@@ -1,0 +1,25 @@
+name: Android APK Build
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'zulu'
+        java-version: '17'
+
+    - name: Build with Aapt and Apksigner
+      run: |
+        aapt package -f -M app/src/main/AndroidManifest.xml -S app/src/main/res -I /usr/share/android-sdk/platforms/android-33/android.jar -F unsigned.apk
+        apksigner keystore-debug unsigned.apk TouchBlocker_Fixed.apk
